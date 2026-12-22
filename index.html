@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head><link rel="icon" type="image/png" href="favicon.png">
@@ -27,6 +26,90 @@
         radial-gradient(circle at 75% 15%, rgba(201, 166, 75, 0.16), transparent 42%),
         radial-gradient(circle at 15% 80%, rgba(201, 166, 75, 0.08), transparent 45%);
     }
+
+    /* ==========================================================================
+       AMBIENT LIGHTING / COLOR-MATCHED GLOW LAYER
+       Menyebarkan cahaya halus di belakang gambar tanpa mengubah bentuk asli,
+       rasio aspek, border-radius, atau cropping gambar.
+       ========================================================================== */
+    .ambient-media-host {
+      position: relative;
+      isolation: isolate; /* Memastikan z-index glow hanya berada di belakang gambar */
+      --glow-primary: rgba(201, 166, 75, 0.42);   /* Fallback emas hangat */
+      --glow-secondary: rgba(242, 235, 215, 0.18); /* Fallback krem lembut */
+      --glow-intensity: 0.48;
+      --glow-rim-opacity: 0.28;
+    }
+
+    /* Layer cahaya difus utama di belakang gambar */
+    .ambient-media-host::before {
+      content: "";
+      position: absolute;
+      inset: -14%;
+      z-index: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background:
+        radial-gradient(circle at 38% 35%, var(--glow-primary) 0%, transparent 62%),
+        radial-gradient(circle at 68% 72%, var(--glow-secondary) 0%, transparent 60%);
+      filter: blur(52px);
+      opacity: var(--glow-intensity);
+      mix-blend-mode: screen;
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: scale(0.96);
+    }
+
+    /* Fallback blend mode untuk browser yang mendukung plus-lighter */
+    @supports (mix-blend-mode: plus-lighter) {
+      .ambient-media-host::before {
+        mix-blend-mode: plus-lighter;
+      }
+    }
+
+    /* Subtle rim/edge illumination di sekitar bingkai gambar tanpa efek neon kasar */
+    .ambient-media-host::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      z-index: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background: radial-gradient(circle at 50% 0%, var(--glow-primary), transparent 65%);
+      filter: blur(18px);
+      opacity: var(--glow-rim-opacity);
+      transition: opacity 0.7s ease;
+    }
+
+    /* Memastikan konten & gambar tetap berada di atas layer cahaya */
+    .ambient-media-host > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* State saat masuk viewport (IntersectionObserver) atau di-hover */
+    .ambient-media-host.is-ambient-visible {
+      --glow-intensity: 0.62;
+      --glow-rim-opacity: 0.36;
+    }
+    .ambient-media-host:hover {
+      --glow-intensity: 0.82;
+      --glow-rim-opacity: 0.52;
+    }
+    .ambient-media-host:hover::before {
+      transform: scale(1.03);
+    }
+
+    /* Hormati preferensi pengguna untuk mengurangi animasi */
+    @media (prefers-reduced-motion: reduce) {
+      .ambient-media-host::before,
+      .ambient-media-host::after {
+        transition: none;
+        transform: none;
+      }
+      .ambient-media-host:hover::before {
+        transform: none;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen overflow-x-hidden bg-[#080908] text-[#F2EBD7]">
@@ -50,7 +133,7 @@
         <a href="#insights" class="text-xs font-semibold uppercase tracking-[0.2em] text-[#F2EBD7]/70 transition hover:text-[#C9A64B]">Insights</a>
         <a href="#contact" class="text-xs font-semibold uppercase tracking-[0.2em] text-[#F2EBD7]/70 transition hover:text-[#C9A64B]">Contact</a>
         <a
-          href="https://lynk.id/orsmartbusiness"
+          href="https://sikowaiortis.myscalev.com"
           target="_blank"
           rel="noopener noreferrer"
           class="inline-flex items-center gap-1.5 rounded-full border border-[#C9A64B]/50 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#C9A64B] transition hover:bg-[#C9A64B] hover:text-[#080908]"
@@ -80,12 +163,12 @@
         <a href="#insights" class="mobile-nav-link text-xs font-semibold uppercase tracking-[0.2em] text-[#F2EBD7]/80 hover:text-[#C9A64B]">Insights</a>
         <a href="#contact" class="mobile-nav-link text-xs font-semibold uppercase tracking-[0.2em] text-[#F2EBD7]/80 hover:text-[#C9A64B]">Contact</a>
         <a
-          href="https://lynk.id/orsmartbusiness"
+          href="https://sikowaiortis.myscalev.com"
           target="_blank"
           rel="noopener noreferrer"
           class="mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-[#C9A64B] px-4 py-3 text-xs font-bold uppercase tracking-[0.16em] text-[#080908]"
         >
-          Visit Lynk.id Store
+          Visit Store
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
         </a>
       </div>
@@ -139,7 +222,8 @@
         </div>
 
         <div class="lg:col-span-5 flex justify-center lg:justify-end">
-          <div class="relative w-full max-w-[360px]">
+          <!-- Tambahan class ambient-media-host tanpa mengubah struktur atau bentuk asli gambar -->
+          <div class="ambient-media-host relative w-full max-w-[360px] rounded-xl">
             <div class="absolute -inset-3 rounded-2xl border border-[#C9A64B]/25"></div>
             <div class="relative overflow-hidden rounded-xl border border-[#F2EBD7]/15 bg-[#101210] shadow-2xl">
               <img
@@ -297,11 +381,73 @@
           <div>
             <div class="mb-4 flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C9A64B]">Creative &amp; Media</span>
-              <span class="rounded-full border border-[#F2EBD7]/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#F2EBD7]/60">Available on Lynk.id</span>
+              <span class="rounded-full border border-[#F2EBD7]/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#F2EBD7]/60">Available at Store</span>
             </div>
             <h3 class="text-xl font-bold text-[#F2EBD7] transition group-hover:text-[#C9A64B]">AI Foto Profesional</h3>
             <p class="mt-3 text-sm leading-relaxed text-[#F2EBD7]/65">
               Alat bantu praktis untuk mengolah foto biasa menjadi potret profesional bagi kebutuhan profil bisnis, CV, maupun branding personal.
+            </p>
+          </div>
+          <div class="mt-7">
+            <a href="https://sikowaiortis.myscalev.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#C9A64B] transition hover:text-[#F2EBD7]">
+              Explore Store
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="group flex flex-col justify-between rounded-xl border border-[#F2EBD7]/10 bg-[#0e100e] p-7 transition hover:border-[#C9A64B]/45">
+          <div>
+            <div class="mb-4 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C9A64B]">Education &amp; Creativity</span>
+              <span class="rounded-full border border-[#F2EBD7]/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#F2EBD7]/60">Available at Store</span>
+            </div>
+            <h3 class="text-xl font-bold text-[#F2EBD7] transition group-hover:text-[#C9A64B]">Generator Cerita Anak</h3>
+            <p class="mt-3 text-sm leading-relaxed text-[#F2EBD7]/65">
+              Membantu orang tua dan pendidik menyusun cerita anak edukatif yang seru dan sarat pesan moral dalam hitungan menit.
+            </p>
+          </div>
+          <div class="mt-7">
+            <a href="https://sikowaiortis.myscalev.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#C9A64B] transition hover:text-[#F2EBD7]">
+              Explore Store
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- Card 4 -->
+        <article class="group flex flex-col justify-between rounded-xl border border-[#F2EBD7]/10 bg-[#0e100e] p-7 transition hover:border-[#C9A64B]/45">
+          <div>
+            <div class="mb-4 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C9A64B]">Independent Initiative</span>
+              <span class="rounded-full border border-[#F2EBD7]/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#F2EBD7]/60">Independent Project</span>
+            </div>
+            <h3 class="text-xl font-bold text-[#F2EBD7] transition group-hover:text-[#C9A64B]">OR Smart Business</h3>
+            <p class="mt-3 text-sm leading-relaxed text-[#F2EBD7]/65">
+              Inisiatif produk digital independen yang menyediakan perangkat pencatatan sederhana dan kalkulator bisnis praktis bagi pelaku usaha.
+            </p>
+          </div>
+          <div class="mt-7">
+            <a href="https://sikowaiortis.myscalev.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#C9A64B] transition hover:text-[#F2EBD7]">
+              View Project
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+            </a>
+          </div>
+        </article>
+      </div>
+
+      <!-- INTERACTIVE GIF MAKER DEMO -->
+      <div id="demo" class="scroll-mt-24 mt-16 rounded-2xl border border-[#C9A64B]/25 bg-[#0e100e]/90 p-6 sm:p-8 shadow-2xl">
+        <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-[#F2EBD7]/10 pb-6">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-[#C9A64B]/40 bg-[#C9A64B]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#C9A64B]">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+              Interactive Live Demo
+            </span>
+            <h3 class="mt-3 text-2xl sm:text-3xl font-bold text-[#F2EBD7]">Pembuat GIF Animasi Iklan</h3>
+            <p class="mt-1.5 text-sm text-[#F2EBD7]/65 max-w-xl">
+              Unggah gambar Anda dan coba seluruh efek animasi secara gratis di sini. Untuk mengunduh hasil file <strong class="text-[#F2EBD7]">.GIF</strong> dan akses full produk, silakan kunjungi toko resmi kami.
             </p>
           </div>
           <div class="mt-7">
@@ -429,7 +575,7 @@
                 Download Hasil GIF (Akses Full)
               </button>
               <p class="text-center text-[11px] leading-relaxed text-[#F2EBD7]/55">
-                Untuk akses penuh dan mengunduh hasil tanpa batas, Anda dapat mengunjungi toko kami di Lynk.id.
+                Untuk akses penuh dan mengunduh hasil tanpa batas, Anda dapat mengunjungi toko resmi kami di sikowaiortis.myscalev.com.
               </p>
             </div>
           </div>
@@ -520,20 +666,20 @@
             Let’s Build Something Meaningful.
           </h2>
           <p class="mt-4 max-w-lg text-sm leading-relaxed text-[#F2EBD7]/65">
-            Terbuka untuk diskusi proyek digital, kolaborasi kreatif, maupun pertanyaan seputar produk di toko resmi Lynk.id.
+            Terbuka untuk diskusi proyek digital, kolaborasi kreatif, maupun pertanyaan seputar produk di toko resmi kami.
           </p>
         </div>
 
         <div class="lg:col-span-5 space-y-3">
           <a
-            href="https://lynk.id/orsmartbusiness"
+            href="https://sikowaiortis.myscalev.com"
             target="_blank"
             rel="noopener noreferrer"
             class="flex items-center justify-between rounded-xl border border-[#C9A64B]/40 bg-[#C9A64B]/10 p-4 text-[#F2EBD7] transition hover:bg-[#C9A64B] hover:text-[#080908]"
           >
             <span class="inline-flex items-center gap-3 text-sm font-bold">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-              Toko Lynk.id (lynk.id/orsmartbusiness)
+              Toko Resmi (sikowaiortis.myscalev.com)
             </span>
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
           </a>
@@ -595,16 +741,16 @@
       <p class="mt-3 text-sm leading-relaxed text-[#F2EBD7]/70">
         Semua fitur pratinjau dapat Anda coba gratis di halaman ini. Untuk fitur
         <span id="modalFeatureName" class="font-semibold text-[#C9A64B]">Download File GIF (.GIF)</span>
-        dan mendapatkan akses penuh produk, silakan kunjungi toko resmi di Lynk.id.
+        dan mendapatkan akses penuh produk, silakan kunjungi toko resmi kami.
       </p>
       <div class="mt-7 flex flex-col gap-3">
         <a
-          href="https://lynk.id/orsmartbusiness"
+          href="https://sikowaiortis.myscalev.com"
           target="_blank"
           rel="noopener noreferrer"
           class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C9A64B] px-5 py-3.5 text-sm font-bold text-[#080908] transition hover:bg-[#d8b75e]"
         >
-          Kunjungi Toko Lynk.id
+          Kunjungi Toko Resmi
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
         </a>
         <button
@@ -869,6 +1015,125 @@
     }
 
     requestAnimationFrame(renderLoop);
+
+    /* ==========================================================================
+       AMBIENT LIGHTING ENGINE (Canvas API Color Extraction + Viewport Observer)
+       Mengambil warna dominan hangat/cerah dari gambar secara aman (CORS-safe)
+       lalu menerapkannya ke CSS custom properties --glow-primary & --glow-secondary.
+       ========================================================================== */
+    (function initAmbientLighting() {
+      const FALLBACK_PRIMARY = 'rgba(201, 166, 75, 0.45)';
+      const FALLBACK_SECONDARY = 'rgba(242, 235, 215, 0.22)';
+
+      // Ekstraksi warna rata-rata dari area terang/hangat gambar menggunakan canvas kecil
+      function extractGlowColors(img) {
+        try {
+          const sampleSize = 32;
+          const offscreen = document.createElement('canvas');
+          offscreen.width = sampleSize;
+          offscreen.height = sampleSize;
+          const sCtx = offscreen.getContext('2d', { willReadFrequently: true });
+          if (!sCtx) return null;
+
+          sCtx.drawImage(img, 0, 0, sampleSize, sampleSize);
+          const data = sCtx.getImageData(0, 0, sampleSize, sampleSize).data;
+
+          let rSum = 0, gSum = 0, bSum = 0, count = 0;
+          let accentR = 0, accentG = 0, accentB = 0, maxScore = -1;
+
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            const a = data[i + 3];
+            if (a < 180) continue;
+
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            const brightness = (r * 0.299 + g * 0.587 + b * 0.114);
+            const saturation = max === 0 ? 0 : (max - min) / max;
+
+            // Abaikan piksel terlalu gelap/hitam agar glow tetap terlihat di dark background
+            if (brightness < 48 || brightness > 245) continue;
+
+            rSum += r;
+            gSum += g;
+            bSum += b;
+            count++;
+
+            // Cari warna aksen yang paling hidup (kombinasi saturasi & kecerahan)
+            const score = saturation * 1.4 + (brightness / 255) * 0.6;
+            if (score > maxScore) {
+              maxScore = score;
+              accentR = r;
+              accentG = g;
+              accentB = b;
+            }
+          }
+
+          if (count === 0) return null;
+
+          const avgR = Math.round(rSum / count);
+          const avgG = Math.round(gSum / count);
+          const avgB = Math.round(bSum / count);
+
+          // Pastikan warna sekunder tetap cerah lembut
+          const secR = maxScore > 0.15 ? accentR : Math.min(255, avgR + 30);
+          const secG = maxScore > 0.15 ? accentG : Math.min(255, avgG + 25);
+          const secB = maxScore > 0.15 ? accentB : Math.min(255, avgB + 15);
+
+          return {
+            primary: `rgba(${avgR}, ${avgG}, ${avgB}, 0.52)`,
+            secondary: `rgba(${secR}, ${secG}, ${secB}, 0.32)`
+          };
+        } catch (err) {
+          // Gagal karena CORS/tainted canvas -> gunakan fallback emas hangat
+          return null;
+        }
+      }
+
+      function applyGlowToHost(host, img) {
+        const colors = extractGlowColors(img);
+        if (colors) {
+          host.style.setProperty('--glow-primary', colors.primary);
+          host.style.setProperty('--glow-secondary', colors.secondary);
+        } else {
+          host.style.setProperty('--glow-primary', FALLBACK_PRIMARY);
+          host.style.setProperty('--glow-secondary', FALLBACK_SECONDARY);
+        }
+      }
+
+      const hosts = document.querySelectorAll('.ambient-media-host');
+      hosts.forEach((host) => {
+        const img = host.querySelector('img');
+        if (!img) return;
+
+        if (img.complete && img.naturalWidth > 0) {
+          applyGlowToHost(host, img);
+        } else {
+          img.addEventListener('load', () => applyGlowToHost(host, img), { once: true });
+          img.addEventListener('error', () => {
+            host.style.setProperty('--glow-primary', FALLBACK_PRIMARY);
+            host.style.setProperty('--glow-secondary', FALLBACK_SECONDARY);
+          }, { once: true });
+        }
+      });
+
+      // IntersectionObserver: naikkan intensitas cahaya tipis saat masuk viewport
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              entry.target.classList.toggle('is-ambient-visible', entry.isIntersecting);
+            });
+          },
+          { threshold: 0.25 }
+        );
+        hosts.forEach((host) => observer.observe(host));
+      } else {
+        hosts.forEach((host) => host.classList.add('is-ambient-visible'));
+      }
+    })();
   </script>
 </body>
 </html>
